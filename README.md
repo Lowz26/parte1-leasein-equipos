@@ -11,7 +11,7 @@ Aplicación fullstack para consultar el inventario de equipos tecnológicos de a
 
 ## Stack tecnológico
 
-- **Backend:** PHP 8.3, Laravel 13, PostgreSQL 16 (PDO `pgsql` + `ILIKE`)
+- **Backend:** PHP 8.4, Laravel 13, PostgreSQL 16 (PDO `pgsql` + `ILIKE`)
 - **Frontend:** Vue 3 (Composition API), Vite 6, PrimeVue 4 (`DataTable`, `Tag`, `Message`, `Textarea`), Axios
 - **Pruebas:** PHPUnit 12 (tests de integración sobre endpoints API)
 - **Contenedores:** Docker & Docker Compose
