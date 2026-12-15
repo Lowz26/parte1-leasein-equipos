@@ -1,0 +1,13 @@
+.env
+.env.*
+!.env.example
+node_modules/
+vendor/
+dist/
+.DS_Store
+Thumbs.db
+*.log
+.idea/
+.vscode/
+backend/database/*.sqlite
+backend/storage/*.key
