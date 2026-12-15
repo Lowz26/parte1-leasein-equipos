@@ -26,7 +26,8 @@ RUN composer dump-autoload --optimize \
     && sed -i 's/\r$//' /usr/local/bin/entrypoint.sh \
     && chmod +x /usr/local/bin/entrypoint.sh \
     && mkdir -p storage/framework/cache storage/framework/sessions storage/framework/views storage/logs bootstrap/cache \
-    && chown -R www-data:www-data storage bootstrap/cache
+    && touch .env \
+    && chown -R www-data:www-data storage bootstrap/cache .env
 
 EXPOSE 80
 
