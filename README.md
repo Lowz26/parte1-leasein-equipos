@@ -4,8 +4,8 @@ Aplicación fullstack para consultar el inventario de equipos tecnológicos de a
 
 ## Enlaces del proyecto
 
-- **Frontend desplegado (Vercel):** _Pendiente de completar tras despliegue_
-- **API desplegada (Render):** _Pendiente de completar tras despliegue_
+- **Frontend desplegado (Vercel):** https://parte1-leasein-equipos.vercel.app
+- **API desplegada (Render):** https://leasein-equipos-api.onrender.com
 
 ---
 
