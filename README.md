@@ -68,7 +68,7 @@ curl -s -X POST http://localhost:8000/api/validar-equipos \
 
 1. Clona el repositorio y entra en la carpeta raíz:
    ```bash
-   git clone <URL_DE_TU_REPO>
+   git clone https://github.com/Lowz26/parte1-leasein-equipos.git
    cd parte1-leasein-equipos
    ```
 2. Levanta PostgreSQL, Laravel API y Vue 3:
@@ -91,7 +91,7 @@ docker compose exec backend php artisan test
 ## Levantar manualmente (sin Docker)
 
 ### 1. Backend Laravel + PostgreSQL
-Requisitos: PHP 8.3+, Composer, PostgreSQL 15+.
+Requisitos: PHP 8.4+, Composer, PostgreSQL 15+.
 ```bash
 cd backend
 cp .env.example .env
