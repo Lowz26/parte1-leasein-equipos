@@ -37,22 +37,50 @@ const createDefaultFilters = () => ({
 });
 
 const filters = ref(createDefaultFilters());
+const filteredCount = ref(props.equipos.length);
+
+function computeFilteredLength(list) {
+  return list.filter((row) =>
+    Object.entries(filters.value).every(([field, entry]) => {
+      const term = typeof entry?.value === 'string' ? entry.value.trim().toLowerCase() : '';
+      if (!term) {
+        return true;
+      }
+      return String(row?.[field] ?? '').toLowerCase().includes(term);
+    })
+  ).length;
+}
+
+watch(
+  () => props.equipos,
+  (list) => {
+    const count = computeFilteredLength(list);
+    filteredCount.value = count;
+    emit('update:visible-count', count);
+  },
+  { immediate: true }
+);
 
 watch(
   () => props.resetSignal,
   () => {
     filters.value = createDefaultFilters();
+    filteredCount.value = props.equipos.length;
+    emit('update:visible-count', props.equipos.length);
   }
 );
 
 function clearColumnFilters() {
   filters.value = createDefaultFilters();
+  filteredCount.value = props.equipos.length;
+  emit('update:visible-count', props.equipos.length);
 }
 
 function onFilter(event) {
   const count = Array.isArray(event.filteredValue)
     ? event.filteredValue.length
     : props.equipos.length;
+  filteredCount.value = count;
   emit('update:visible-count', count);
 }
 
@@ -81,7 +109,7 @@ function estadoSeverity(estado) {
           Inventario de equipos
         </h2>
         <p class="panel-desc">
-          Mostrando {{ equipos.length }} de {{ totalBaseCount }} equipos registrados. Usa los filtros por subcadena en cada columna.
+          Mostrando {{ filteredCount }} de {{ totalBaseCount }} equipos registrados. Usa los filtros por subcadena en cada columna.
         </p>
       </div>
 
