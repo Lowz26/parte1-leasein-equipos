@@ -1,5 +1,6 @@
 <script setup>
-import { computed, onMounted, ref } from 'vue';
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
+import Button from 'primevue/button';
 import Message from 'primevue/message';
 import ExcelFilterPanel from './components/ExcelFilterPanel.vue';
 import EquiposTable from './components/EquiposTable.vue';
@@ -8,9 +9,11 @@ import { matchesAnyCodigo, parseCodigosInput } from './utils/codigosParser';
 
 const equipos = ref([]);
 const loadingEquipos = ref(false);
+const slowLoadNotice = ref(false);
 const loadingValidation = ref(false);
 const loadError = ref('');
 const apiError = ref('');
+let slowLoadTimer = null;
 
 const rawCodigos = ref('');
 const activePastedCodigos = ref([]);
@@ -36,18 +39,38 @@ const totalDisponibles = computed(
   () => equipos.value.filter((e) => e.estado === 'Disponible').length
 );
 
+function clearSlowLoadTimer() {
+  if (slowLoadTimer) {
+    clearTimeout(slowLoadTimer);
+    slowLoadTimer = null;
+  }
+}
+
 async function cargarEquipos() {
   loadingEquipos.value = true;
+  slowLoadNotice.value = false;
   loadError.value = '';
+  clearSlowLoadTimer();
+
+  slowLoadTimer = setTimeout(() => {
+    if (loadingEquipos.value) {
+      slowLoadNotice.value = true;
+    }
+  }, 4000);
+
   try {
     const data = await fetchEquipos();
     equipos.value = Array.isArray(data) ? data : [];
     visibleCount.value = equipos.value.length;
   } catch (error) {
     loadError.value =
-      error?.response?.data?.message ||
-      'No se pudo cargar el listado de equipos desde la API Laravel.';
+      error?.code === 'ECONNABORTED'
+        ? 'El servidor tardó demasiado en responder (posible arranque en frío de Render). Intenta nuevamente.'
+        : error?.response?.data?.message ||
+          'No se pudo cargar el listado de equipos desde la API Laravel.';
   } finally {
+    clearSlowLoadTimer();
+    slowLoadNotice.value = false;
     loadingEquipos.value = false;
   }
 }
@@ -92,6 +115,7 @@ function limpiarTodo() {
 }
 
 onMounted(cargarEquipos);
+onBeforeUnmount(clearSlowLoadTimer);
 </script>
 
 <template>
@@ -160,8 +184,23 @@ onMounted(cargarEquipos);
         </article>
       </section>
 
+      <Message v-if="loadingEquipos && slowLoadNotice" severity="info" :closable="false">
+        Despertando el servidor en Render (plan gratuito)... La primera carga puede tomar entre 30 y 50 segundos.
+      </Message>
+
       <Message v-if="loadError" severity="error" :closable="false">
-        {{ loadError }}
+        <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem; width: 100%">
+          <span>{{ loadError }}</span>
+          <Button
+            label="Reintentar"
+            icon="pi pi-refresh"
+            size="small"
+            severity="danger"
+            outlined
+            type="button"
+            @click="cargarEquipos"
+          />
+        </div>
       </Message>
 
       <ExcelFilterPanel
